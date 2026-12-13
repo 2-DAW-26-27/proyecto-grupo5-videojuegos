@@ -30,7 +30,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         // Convierte los roles de usuario en GrantedAuthority
         return
                 org.springframework.security.core.userdetails.User.withUsername(user.getUsername())
-                        .password(user.getPassword())
+                        .password(user.getPassword() != null ? user.getPassword() : "")
                         .authorities(user.getRoles().stream()
                                 .map(role -> role.getName())
                                 .collect(Collectors.toList())
