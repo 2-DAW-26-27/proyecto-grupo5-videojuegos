@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head('Clientes')}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -7,7 +7,7 @@
 <main class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Listado de Clientes</h1>
-        <a th:href="@{/clientes/nuevo}" class="btn btn-primary">+ Nuevo cliente</a>
+        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/clientes/nuevo}" class="btn btn-primary">+ Nuevo cliente</a>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert" th:text="${successMessage}"></div>
@@ -25,7 +25,7 @@
                 <th>Fecha registro</th>
                 <th>Dirección</th>
                 <th>Premium</th>
-                <th>Acciones</th>
+                <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -42,10 +42,10 @@
                           th:classappend="${c.esPremium} ? 'bg-success' : 'bg-secondary'"
                           th:text="${c.esPremium} ? 'Sí' : 'No'">No</span>
                 </td>
-                <td>
+                <td sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">
                     <div class="d-flex gap-1">
-                        <a th:href="@{/clientes/editar/{id}(id=${c.id})}" class="btn btn-secondary btn-sm">Editar</a>
-                        <form th:action="@{/clientes/eliminar/{id}(id=${c.id})}" method="post" class="d-inline">
+                        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/clientes/editar/{id}(id=${c.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                        <form sec:authorize="hasRole('ADMIN')" th:action="@{/clientes/eliminar/{id}(id=${c.id})}" method="post" class="d-inline">
                             <button type="submit"
                                     class="btn btn-danger btn-sm"
                                     onclick="return confirm('¿Seguro que deseas eliminar este cliente?');">
