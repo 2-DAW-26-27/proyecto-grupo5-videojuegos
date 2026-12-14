@@ -1,4 +1,3 @@
-
 package proyecto5.tiendavideojugos.config;
 
 import proyecto5.tiendavideojugos.services.CustomUserDetailsService;
@@ -19,29 +18,29 @@ import jakarta.servlet.DispatcherType;
 
 /**
  * Configura la seguridad de la aplicación, definiendo autenticación y
- autorización
+ * autorización
  * para diferentes roles de usuario, y gestionando la política de sesiones.
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true) // Activa la seguridad basada en métodos
-
 public class SecurityConfig {
     private static final Logger logger =
             LoggerFactory.getLogger(SecurityConfig.class);
+
     @Autowired
     private CustomUserDetailsService userDetailsService;
 
     /**
      * Configura el filtro de seguridad para las solicitudes HTTP, especificando
-     las
+     * las
      * rutas permitidas y los roles necesarios para acceder a diferentes
-     endpoints.
+     * endpoints.
      *
      * @param http instancia de {@link HttpSecurity} para configurar la
-    seguridad.
+     *             seguridad.
      * @return una instancia de {@link SecurityFilterChain} que contiene la
-    configuración de seguridad.
+     * configuración de seguridad.
      * @throws Exception si ocurre un error en la configuración de seguridad.
      */
     @Bean
@@ -54,18 +53,27 @@ public class SecurityConfig {
                     logger.debug("Configurando autorización de solicitudes HTTP");
                     auth
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                            .requestMatchers("/", "/error").permitAll() // Acceso anónimo
-                            .requestMatchers("/*/eliminar/**").hasRole("ADMIN")// Solo ADMIN
-                            .requestMatchers("/*/nuevo", "/*/editar/**", "/*/guardar", "/*/update", "/clientes", "/pedidos", "/facturas") .hasAnyRole("MANAGER", "ADMIN") //ADMIN y MANAGER
-                            .requestMatchers("/videojuegos/**", "/categorias", "/plataformas", "/desarrolladoras", "/fichas", "/uploads/**").authenticated()// Cualquiera registrado
+                            .requestMatchers("/", "/error", "/login", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll() // Acceso anónimo y recursos estáticos
+                            .requestMatchers("/*/eliminar/**").hasRole("ADMIN") // Solo ADMIN
+                            .requestMatchers("/*/nuevo", "/*/editar/**", "/*/guardar", "/*/update", "/clientes", "/pedidos", "/facturas").hasAnyRole("MANAGER", "ADMIN") // ADMIN y MANAGER
+                            .requestMatchers("/videojuegos/**", "/categorias", "/plataformas", "/desarrolladoras", "/fichas", "/uploads/**").authenticated() // Cualquiera registrado
                             .anyRequest().authenticated(); // Cualquier otra solicitud requiere autenticación
                 })
                 .formLogin(form -> {
                     logger.debug("Configurando formulario de inicio de sesión");
                     form
-                            .loginPage("/login")        // Página personalizada de login
-                            .defaultSuccessUrl("/")     // Redirige al inicio después del login
-                            .permitAll();               // Permite acceso a la página de login a todos los usuarios
+                            .loginPage("/login")              // Página personalizada de login
+                            .defaultSuccessUrl("/", true)     // Redirige siempre al inicio después del login
+                            .permitAll();                     // Permite acceso a la página de login a todos los usuarios
+                })
+                .logout(logout -> {
+                    logger.debug("Configurando cierre de sesión");
+                    logout
+                            .logoutUrl("/logout")             // Endpoint para cerrar sesión
+                            .logoutSuccessUrl("/login?logout")// Redirige al login tras cerrar sesión
+                            .invalidateHttpSession(true)      // Invalida la sesión HTTP actual
+                            .deleteCookies("JSESSIONID")      // Elimina la cookie de sesión
+                            .permitAll();
                 })
                 .sessionManagement(session -> {
                     logger.debug("Configurando política de gestión de sesiones");
@@ -75,13 +83,14 @@ public class SecurityConfig {
         logger.info("Saliendo del método securityFilterChain");
         return http.build();
     }
+
     /**
      * Configura el proveedor de autenticación para usar el servicio de detalles de
-     usuario
+     * usuario
      * personalizado y el codificador de contraseñas.
      *
      * @return una instancia de {@link DaoAuthenticationProvider} para la
-    autenticación.
+     * autenticación.
      */
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
@@ -92,11 +101,11 @@ public class SecurityConfig {
 
     /**
      * Configura el codificador de contraseñas para cifrar las contraseñas de
-     los usuarios
+     * los usuarios
      * utilizando BCrypt.
      *
      * @return una instancia de {@link PasswordEncoder} que utiliza BCrypt para
-    cifrar contraseñas.
+     * cifrar contraseñas.
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
