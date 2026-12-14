@@ -64,7 +64,7 @@ public class SecurityConfig {
                     logger.debug("Configurando formulario de inicio de sesión");
                     form
                             .loginPage("/login")        // Página personalizada de login
-                            .defaultSuccessUrl("/")     // Redirige al inicio después del login
+                            .defaultSuccessUrl("/", true) // Siempre redirige al inicio después del login
                             .permitAll();               // Permite acceso a la página de login a todos los usuarios
                 })
                 .sessionManagement(session -> {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head(${plataforma.id == null} ? 'Nueva Plataforma' : 'Editar Plataforma')}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -60,7 +60,7 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" type="submit" class="btn btn-primary">Guardar</button>
             <a th:href="@{/plataformas}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>

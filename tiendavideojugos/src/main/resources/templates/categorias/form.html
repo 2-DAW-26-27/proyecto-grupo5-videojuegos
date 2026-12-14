@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head(${categoria.id == null ? 'Nueva categoría' : 'Editar categoría'})}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -32,7 +32,7 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" type="submit" class="btn btn-primary">Guardar</button>
             <a th:href="@{/categorias}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>

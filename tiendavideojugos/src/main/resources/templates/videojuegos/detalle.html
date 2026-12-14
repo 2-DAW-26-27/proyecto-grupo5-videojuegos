@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head(${videojuego.titulo})}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -51,7 +51,7 @@
                 <dd class="col-sm-8" th:text="${videojuego.fichaTecnica.requiereInternet} ? 'Sí' : 'No'">No</dd>
             </dl>
 
-            <a th:href="@{/videojuegos/editar/{id}(id=${videojuego.id})}" class="btn btn-primary">Editar</a>
+            <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/videojuegos/editar/{id}(id=${videojuego.id})}" class="btn btn-primary">Editar</a>
         </div>
     </div>
 </main>

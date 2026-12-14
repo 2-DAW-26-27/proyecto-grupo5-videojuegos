@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head('Categorías')}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 <main class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="mb-0">Categorías</h1>
-        <a th:href="@{/categorias/nuevo}" class="btn btn-primary">+ Nueva categoría</a>
+        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/categorias/nuevo}" class="btn btn-primary">+ Nueva categoría</a>
     </div>
 
     <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
@@ -22,7 +22,7 @@
                 <th>Descripción</th>
                 <th>Activa</th>
                 <th>Nº de videojuegos</th>
-                <th>Acciones</th>
+                <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -34,9 +34,9 @@
                     <span th:unless="${c.activa}" class="badge bg-secondary">No</span>
                 </td>
                 <td th:text="${#lists.size(c.videojuegos)}">0</td>
-                <td class="text-nowrap">
-                    <a th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-secondary btn-sm">Editar</a>
-                    <form th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" class="d-inline"
+                <td sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" class="text-nowrap">
+                    <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                    <form sec:authorize="hasRole('ADMIN')" th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" class="d-inline"
                           onsubmit="return confirm('¿Eliminar esta categoría?');">
                         <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                     </form>

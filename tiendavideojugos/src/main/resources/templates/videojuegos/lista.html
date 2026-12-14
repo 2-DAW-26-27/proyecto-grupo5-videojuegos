@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head('Videojuegos')}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 <main class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="mb-0">Videojuegos</h1>
-        <a th:href="@{/videojuegos/nuevo}" class="btn btn-primary">+ Nuevo videojuego</a>
+        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/videojuegos/nuevo}" class="btn btn-primary">+ Nuevo videojuego</a>
     </div>
 
     <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
@@ -28,7 +28,7 @@
                 <th>Stock</th>
                 <th>Lanzamiento</th>
                 <th>Multijugador</th>
-                <th>Acciones</th>
+                <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -53,9 +53,9 @@
                     <span th:if="${v.esMultijugador}" class="badge bg-success">Sí</span>
                     <span th:unless="${v.esMultijugador}" class="badge bg-secondary">No</span>
                 </td>
-                <td class="text-nowrap">
-                    <a th:href="@{/videojuegos/editar/{id}(id=${v.id})}" class="btn btn-secondary btn-sm">Editar</a>
-                    <form th:action="@{/videojuegos/eliminar/{id}(id=${v.id})}" method="post" class="d-inline"
+                <td sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" class="text-nowrap">
+                    <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/videojuegos/editar/{id}(id=${v.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                    <form sec:authorize="hasRole('ADMIN')" th:action="@{/videojuegos/eliminar/{id}(id=${v.id})}" method="post" class="d-inline"
                           onsubmit="return confirm('¿Eliminar este videojuego?');">
                         <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                     </form>
