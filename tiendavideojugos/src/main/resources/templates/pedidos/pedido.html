@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="es">
 <head th:replace="~{fragments/head :: head('Pedidos')}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -7,7 +7,7 @@
 <main class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Listado de Pedidos</h1>
-        <a th:href="@{/pedidos/nuevo}" class="btn btn-primary">+ Nuevo pedido</a>
+        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/pedidos/nuevo}" class="btn btn-primary">+ Nuevo pedido</a>
     </div>
 
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert" th:text="${successMessage}"></div>
@@ -25,7 +25,7 @@
                 <th>Estado</th>
                 <th>Dirección de envío</th>
                 <th>Nº seguimiento</th>
-                <th>Acciones</th>
+                <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
@@ -46,10 +46,10 @@
                 </td>
                 <td th:text="${p.direccionEnvio}">Calle Mayor 10</td>
                 <td th:text="${p.numeroSeguimiento != null and !#strings.isEmpty(p.numeroSeguimiento)} ? ${p.numeroSeguimiento} : 'Sin asignar'">Sin asignar</td>
-                <td>
+                <td sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">
                     <div class="d-flex gap-1">
-                        <a th:href="@{/pedidos/editar/{id}(id=${p.id})}" class="btn btn-secondary btn-sm">Editar</a>
-                        <form th:action="@{/pedidos/eliminar/{id}(id=${p.id})}" method="post" class="d-inline">
+                        <a sec:authorize="hasAnyRole('MANAGER', 'ADMIN')" th:href="@{/pedidos/editar/{id}(id=${p.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                        <form sec:authorize="hasRole('ADMIN')" th:action="@{/pedidos/eliminar/{id}(id=${p.id})}" method="post" class="d-inline">
                             <button type="submit"
                                     class="btn btn-danger btn-sm"
                                     onclick="return confirm('¿Seguro que deseas eliminar este pedido?');">
