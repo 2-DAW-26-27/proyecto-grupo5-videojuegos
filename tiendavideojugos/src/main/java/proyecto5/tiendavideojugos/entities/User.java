@@ -9,6 +9,9 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 /**
  * La clase `User` representa una entidad que modela un usuario en el sistema.
@@ -31,8 +34,8 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = "roles") // Excluye roles para evitar problemas de recursión en el toString.
-@EqualsAndHashCode(exclude = "roles") // Excluye roles para evitar recursión en equals y hashCode.
+@ToString(exclude = {"roles", "identities"})
+@EqualsAndHashCode(exclude = {"roles", "identities"})
 @EntityListeners(AuditingEntityListener.class) // Habilita las anotaciones de  auditoría.
         public class User {
             // Campo que almacena el identificador único del usuario. Es autogenerado y clave primaria.
@@ -45,23 +48,23 @@ import java.util.Set;
             @Column(name = "username", nullable = false, unique = true, length = 50)
             private String username;
             // Campo que almacena la contraseña encriptada del usuario.
-            @NotEmpty(message = "{msg.user.password.notEmpty}")
-            @Size(min = 8, message = "{msg.user.password.size}")
-            @Column(name = "password", nullable = false)
+            @Column(name = "password", length = 100)
             private String password;
-            // Campo que indica si el usuario está habilitado.
+
+            @Size(max = 100)
+            @Column(name = "email", unique = true, length = 100)
+            private String email;
+
             @NotNull(message = "{msg.user.enabled.notNull}")
             @Column(name = "enabled", nullable = false)
-            private boolean enabled;
-            // Campo que almacena el primer nombre del usuario.
-            @NotEmpty(message = "{msg.user.firstName.notEmpty}")
+            private boolean enabled = true;
+
             @Size(max = 50, message = "{msg.user.firstName.size}")
-            @Column(name = "first_name", nullable = false, length = 50)
+            @Column(name = "first_name", length = 50)
             private String firstName;
-            // Campo que almacena el apellido del usuario.
-            @NotEmpty(message = "{msg.user.lastName.notEmpty}")
+
             @Size(max = 50, message = "{msg.user.lastName.size}")
-            @Column(name = "last_name", nullable = false, length = 50)
+            @Column(name = "last_name", length = 50)
             private String lastName;
             // Campo que almacena la ruta de la imagen del perfil del usuario en disco.
             @Size(max = 255, message = "{msg.user.image.size}")
@@ -86,15 +89,15 @@ import java.util.Set;
                     joinColumns = @JoinColumn(name = "user_id"),
                     inverseJoinColumns = @JoinColumn(name = "role_id")
             )
-            private Set<Role> roles;
-            /**
-             * Establece la contraseña del usuario y actualiza la fecha del último cambio
-             de contraseña.
-             *
-             * @param password Nueva contraseña encriptada del usuario.
-             */
-            public void setPassword(String password) {
-                this.password = password;
+            private Set<Role> roles = new HashSet<>();
+        @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+        @OrderBy("provider ASC")
+        private List<UserIdentity> identities = new ArrayList<>();
+        public void setPassword(String password) {
+            this.password = password;
+
+            if (password != null) {
                 this.lastPasswordChangeDate = LocalDateTime.now();
+                }
             }
         }
