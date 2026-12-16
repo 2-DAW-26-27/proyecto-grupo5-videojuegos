@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: head ('Cuentas vinculadas')"></head>
+<body class="d-flex flex-column h-100">
+<header th:replace="fragments/header :: header"></header>
+<main class="flex-shrink-0">
+    <div class="container mt-5" style="max-width: 700px;">
+        <h2>Cuentas vinculadas de <span th:text="${user.username}"></span></h2>
+
+        <div th:if="${accountMessage}" class="alert alert-success" th:text="${accountMessage}"></div>
+        <div th:if="${accountError}" class="alert alert-danger" th:text="${accountError}"></div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <div th:each="p : ${providers}" class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <strong th:text="${p.name}"></strong>
+                        <span th:if="${linkedProviders.contains(p.id)}" class="badge bg-success ms-2">Vinculada</span>
+                        <span th:unless="${linkedProviders.contains(p.id)}" class="badge bg-secondary ms-2">No vinculada</span>
+                    </div>
+                    <div>
+                        <a th:unless="${linkedProviders.contains(p.id)}"
+                           th:href="@{/accounts/link/{id}(id=${p.id})}"
+                           class="btn btn-outline-primary btn-sm">Vincular</a>
+
+                        <form th:if="${linkedProviders.contains(p.id)}"
+                              th:action="@{/accounts/unlink/{id}(id=${p.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Desvincular</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="fragments/footer :: footer"></footer>
+</body>
+</html>

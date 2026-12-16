@@ -40,6 +40,27 @@
                     <!-- Botón de envío -->
                     <button class="btn btn-primary w-100" type="submit"
                             th:text="#{spring.security.ui.login.submit}"></button>
+                    <!-- Mensaje de error OAuth2 o login -->
+                    <div th:if="${loginError}" class="alert alert-danger mt-3" th:text="${loginError}"></div>
+                    <div th:if="${param.error}" class="alert alert-danger mt-3">Usuario o contraseña incorrectos.</div>
+
+                    <!-- Botones de proveedores OAuth2 activos (Facebook) -->
+                    <div th:if="${!#lists.isEmpty(providers)}" class="mt-4">
+                        <hr>
+                        <p class="text-center text-muted">O inicia sesión con:</p>
+                        <div class="d-grid gap-2">
+                            <a th:each="p : ${providers}"
+                               th:href="@{/oauth2/authorization/{id}(id=${p.id})}"
+                               class="btn btn-primary">
+                                <span th:text="'Continuar con ' + ${p.name}"></span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a th:href="@{/register}">¿No tienes cuenta? Regístrate aquí</a>
+                    </div>
+
                 </form>
             </div>
         </div>
