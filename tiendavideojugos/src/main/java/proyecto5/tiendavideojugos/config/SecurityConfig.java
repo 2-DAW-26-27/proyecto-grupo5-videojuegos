@@ -1,5 +1,7 @@
 package proyecto5.tiendavideojugos.config;
 
+import proyecto5.tiendavideojugos.handlers.CustomOAuth2FailureHandler;
+import proyecto5.tiendavideojugos.handlers.CustomOAuth2SuccessHandler;
 import proyecto5.tiendavideojugos.services.CustomUserDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +33,12 @@ public class SecurityConfig {
     @Autowired
     private CustomUserDetailsService userDetailsService;
 
+    @Autowired
+    private CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
+
+    @Autowired
+    private CustomOAuth2FailureHandler customOAuth2FailureHandler;
+
     /**
      * Configura el filtro de seguridad para las solicitudes HTTP, especificando
      * las
@@ -53,7 +61,7 @@ public class SecurityConfig {
                     logger.debug("Configurando autorización de solicitudes HTTP");
                     auth
                             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                            .requestMatchers("/", "/error", "/login", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll() // Acceso anónimo y recursos estáticos
+                            .requestMatchers("/", "/error", "/login", "/register", "/register/**", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll() // Acceso anónimo y recursos estáticos// Acceso anónimo y recursos estáticos
                             .requestMatchers("/*/eliminar/**").hasRole("ADMIN") // Solo ADMIN
                             .requestMatchers("/*/nuevo", "/*/editar/**", "/*/guardar", "/*/update", "/clientes", "/pedidos", "/facturas").hasAnyRole("MANAGER", "ADMIN") // ADMIN y MANAGER
                             .requestMatchers("/videojuegos/**", "/categorias", "/plataformas", "/desarrolladoras", "/fichas", "/uploads/**").authenticated() // Cualquiera registrado
@@ -65,6 +73,13 @@ public class SecurityConfig {
                             .loginPage("/login")              // Página personalizada de login
                             .defaultSuccessUrl("/", true)     // Redirige siempre al inicio después del login
                             .permitAll();                     // Permite acceso a la página de login a todos los usuarios
+                })
+                .oauth2Login(oauth2 -> {
+                    logger.debug("Configurando inicio de sesión con OAuth2");
+                    oauth2
+                            .loginPage("/login")
+                            .successHandler(customOAuth2SuccessHandler)
+                            .failureHandler(customOAuth2FailureHandler);
                 })
                 .logout(logout -> {
                     logger.debug("Configurando cierre de sesión");
