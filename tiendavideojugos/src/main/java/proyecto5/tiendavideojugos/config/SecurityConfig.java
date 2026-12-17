@@ -2,7 +2,6 @@ package proyecto5.tiendavideojugos.config;
 
 import proyecto5.tiendavideojugos.handlers.CustomOAuth2FailureHandler;
 import proyecto5.tiendavideojugos.handlers.CustomOAuth2SuccessHandler;
-import proyecto5.tiendavideojugos.services.CustomUserDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +14,10 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import jakarta.servlet.DispatcherType;
+import javax.sql.DataSource;
 
 /**
  * Configura la seguridad de la aplicación, definiendo autenticación y
@@ -29,9 +30,6 @@ import jakarta.servlet.DispatcherType;
 public class SecurityConfig {
     private static final Logger logger =
             LoggerFactory.getLogger(SecurityConfig.class);
-
-    @Autowired
-    private CustomUserDetailsService userDetailsService;
 
     @Autowired
     private CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
@@ -100,16 +98,33 @@ public class SecurityConfig {
     }
 
     /**
-     * Configura el proveedor de autenticación para usar el servicio de detalles de
-     * usuario
-     * personalizado y el codificador de contraseñas.
-     *
-     * @return una instancia de {@link DaoAuthenticationProvider} para la
-     * autenticación.
+     * Configura JdbcUserDetailsManager con consultas adaptadas a las tablas del proyecto.
      */
     @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+    public JdbcUserDetailsManager jdbcUserDetailsManager(DataSource dataSource) {
+        JdbcUserDetailsManager userDetailsManager = new JdbcUserDetailsManager(dataSource);
+
+        // Las cuentas OAuth2 no tienen contraseña local, por eso se excluyen del login con usuario/contraseña.
+        userDetailsManager.setUsersByUsernameQuery(
+                "SELECT username, password, enabled FROM users WHERE username = ? AND password IS NOT NULL"
+        );
+        userDetailsManager.setAuthoritiesByUsernameQuery(
+                "SELECT u.username, r.name FROM users u " +
+                        "JOIN user_roles ur ON ur.user_id = u.id " +
+                        "JOIN roles r ON r.id = ur.role_id " +
+                        "WHERE u.username = ? AND u.password IS NOT NULL"
+        );
+
+        return userDetailsManager;
+    }
+
+    /**
+     * Configura el proveedor de autenticación local para consultar usuarios y roles por JDBC.
+     * El CustomUserDetailsService se conserva para los flujos de registro e inicio de sesión OAuth2.
+     */
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider(JdbcUserDetailsManager jdbcUserDetailsManager) {
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(jdbcUserDetailsManager);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }

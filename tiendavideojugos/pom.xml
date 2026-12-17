@@ -54,6 +54,12 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
+		<!-- Acceso JDBC usado por la autenticación de Spring Security -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
+		</dependency>
+
 		<!-- Dependencia de OAuth2 Client -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
