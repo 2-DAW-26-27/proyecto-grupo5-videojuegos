@@ -12,21 +12,42 @@
     <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-    <div th:if="${#lists.isEmpty(categorias)}" class="alert alert-info">Todavía no hay categorías registradas.</div>
+    <!-- Búsqueda con filtros opcionales -->
+    <form th:action="@{/categorias}" method="get" class="row g-2 mb-3">
+        <div class="col-auto"><input type="text" name="nombre" th:value="${nombre}" class="form-control" placeholder="Nombre"></div>
+        <div class="col-auto">
+            <input type="hidden" name="filtrarEstado" value="true">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="activa" name="activa" value="true"
+                       th:checked="${activa == true}">
+                <label class="form-check-label" for="activa">Activa</label>
+            </div>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button>
+            <a class="btn btn-outline-secondary" th:href="@{/categorias(nombre=${nombre},sortField=${sortField},sortDir=${sortDir})}">Todas</a></div>
+    </form>
 
-    <div th:unless="${#lists.isEmpty(categorias)}" class="table-responsive">
+    <div th:if="${#lists.isEmpty(pageCategorias.content)}" class="alert alert-info">No hay categorías que mostrar.</div>
+
+    <div th:unless="${#lists.isEmpty(pageCategorias.content)}" class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
             <tr>
-                <th>Nombre</th>
-                <th>Descripción</th>
-                <th>Activa</th>
+                <th>
+                    <a th:href="@{/categorias(nombre=${nombre},activa=${activa},sortField='nombre',sortDir=${sortField == 'nombre' and sortDir == 'asc' ? 'desc' : 'asc'})}">Nombre</a>
+                </th>
+                <th>
+                    <a th:href="@{/categorias(nombre=${nombre},activa=${activa},sortField='descripcion',sortDir=${sortField == 'descripcion' and sortDir == 'asc' ? 'desc' : 'asc'})}">Descripción</a>
+                </th>
+                <th>
+                    <a th:href="@{/categorias(nombre=${nombre},activa=${activa},sortField='activa',sortDir=${sortField == 'activa' and sortDir == 'asc' ? 'desc' : 'asc'})}">Activa</a>
+                </th>
                 <th>Nº de videojuegos</th>
                 <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="c : ${categorias}">
+            <tr th:each="c : ${pageCategorias.content}">
                 <td th:text="${c.nombre}">Nombre</td>
                 <td th:text="${c.descripcion}">Descripción</td>
                 <td>
@@ -45,6 +66,15 @@
             </tbody>
         </table>
     </div>
+    <nav th:if="${pageCategorias != null and pageCategorias.totalPages > 1}" aria-label="Paginación de categorias">
+        <ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageCategorias.totalPages - 1)}"
+                th:classappend="${i == pageCategorias.number} ? 'active'">
+                <a class="page-link" th:href="@{/categorias(page=${i},size=${pageCategorias.size},nombre=${nombre},activa=${activa},sortField=${sortField},sortDir=${sortDir})}"
+                   th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </nav>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>

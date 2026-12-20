@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.services;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import proyecto5.tiendavideojugos.specifications.DesarrolladoraSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,5 +59,11 @@ public class DesarrolladoraService {
         return (currentId == null)
                 ? desarrolladoraRepository.existsByNombre(normalized)
                 : desarrolladoraRepository.existsByNombreAndNotId(normalized, currentId);
+    }
+
+    public Page<Desarrolladora> findPaginado(String nombre, String paisOrigen, Pageable pageable) {
+        Specification<Desarrolladora> spec = DesarrolladoraSpecifications.hasNombre(nombre)
+                .and(DesarrolladoraSpecifications.hasPaisOrigen(paisOrigen));
+        return desarrolladoraRepository.findAll(spec, pageable);
     }
 }

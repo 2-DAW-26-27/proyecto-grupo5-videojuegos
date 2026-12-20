@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.controllers;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -29,10 +33,25 @@ public class DesarrolladoraController {
     private final DesarrolladoraService desarrolladoraService;
 
     @GetMapping
-    public String listDesarrolladoras(Model model, RedirectAttributes redirectAttributes) {
+    public String listDesarrolladoras(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String paisOrigen,
+            @RequestParam(defaultValue = "nombre") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         logger.info("Listando desarrolladoras.");
         try {
-            model.addAttribute("desarrolladoras", desarrolladoraService.findAll());
+            Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+            Pageable pageable = PageRequest.of(page, size, sort);
+            Page<Desarrolladora> pageDesarrolladoras = desarrolladoraService.findPaginado(nombre, paisOrigen, pageable);
+            model.addAttribute("pageDesarrolladoras", pageDesarrolladoras);
+            model.addAttribute("nombre", nombre);
+            model.addAttribute("paisOrigen", paisOrigen);
+            model.addAttribute("sortField", sortField);
+            model.addAttribute("sortDir", sortDir);
             return "desarrolladoras/desarrolladora";
         } catch (DataAccessException e) {
             logger.error("Error al listar las desarrolladoras: {}", e.getMessage());

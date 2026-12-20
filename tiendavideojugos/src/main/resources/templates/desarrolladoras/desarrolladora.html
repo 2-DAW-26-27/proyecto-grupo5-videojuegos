@@ -13,20 +13,35 @@
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert" th:text="${errorMessage}"></div>
 
+    <!-- Búsqueda con filtros opcionales -->
+    <form th:action="@{/desarrolladoras}" method="get" class="row g-2 mb-3">
+        <div class="col-auto"><input type="text" name="nombre" th:value="${nombre}" class="form-control" placeholder="Nombre"></div>
+        <div class="col-auto"><input type="text" name="paisOrigen" th:value="${paisOrigen}" class="form-control" placeholder="País de origen"></div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+    </form>
+
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
             <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>País de origen</th>
-                <th>Fecha de fundación</th>
+                <th>
+                    <a th:href="@{/desarrolladoras(nombre=${nombre},paisOrigen=${paisOrigen},sortField='id',sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}">ID</a>
+                </th>
+                <th>
+                    <a th:href="@{/desarrolladoras(nombre=${nombre},paisOrigen=${paisOrigen},sortField='nombre',sortDir=${sortField == 'nombre' and sortDir == 'asc' ? 'desc' : 'asc'})}">Nombre</a>
+                </th>
+                <th>
+                    <a th:href="@{/desarrolladoras(nombre=${nombre},paisOrigen=${paisOrigen},sortField='paisOrigen',sortDir=${sortField == 'paisOrigen' and sortDir == 'asc' ? 'desc' : 'asc'})}">País de origen</a>
+                </th>
+                <th>
+                    <a th:href="@{/desarrolladoras(nombre=${nombre},paisOrigen=${paisOrigen},sortField='fechaFundacion',sortDir=${sortField == 'fechaFundacion' and sortDir == 'asc' ? 'desc' : 'asc'})}">Fecha de fundación</a>
+                </th>
                 <th>Página web</th>
                 <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="d : ${desarrolladoras}">
+            <tr th:each="d : ${pageDesarrolladoras.content}">
                 <td th:text="${d.id}">1</td>
                 <td th:text="${d.nombre}">Nintendo EPD</td>
                 <td th:text="${d.paisOrigen}">Japón</td>
@@ -51,12 +66,21 @@
                     </div>
                 </td>
             </tr>
-            <tr th:if="${#lists.isEmpty(desarrolladoras)}">
-                <td colspan="6" class="text-center text-muted py-4">No hay desarrolladoras registradas todavía.</td>
+            <tr th:if="${#lists.isEmpty(pageDesarrolladoras.content)}">
+                <td colspan="6" class="text-center text-muted py-4">No hay desarrolladoras que mostrar.</td>
             </tr>
             </tbody>
         </table>
     </div>
+    <nav th:if="${pageDesarrolladoras != null and pageDesarrolladoras.totalPages > 1}" aria-label="Paginación de desarrolladoras">
+        <ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageDesarrolladoras.totalPages - 1)}"
+                th:classappend="${i == pageDesarrolladoras.number} ? 'active'">
+                <a class="page-link" th:href="@{/desarrolladoras(page=${i},size=${pageDesarrolladoras.size},nombre=${nombre},paisOrigen=${paisOrigen},sortField=${sortField},sortDir=${sortDir})}"
+                   th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </nav>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>

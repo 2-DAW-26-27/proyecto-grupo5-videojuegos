@@ -1,5 +1,6 @@
 package proyecto5.tiendavideojugos.repositories;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,7 +11,7 @@ import java.util.List;
 /**
  * Repositorio de acceso a datos para la entidad {@link Desarrolladora} usando Spring Data JPA.
  */
-public interface DesarrolladoraRepository extends JpaRepository<Desarrolladora, Long> {
+public interface DesarrolladoraRepository extends JpaRepository<Desarrolladora, Long>, JpaSpecificationExecutor<Desarrolladora> {
 
     List<Desarrolladora> findAllByOrderByNombreAsc();
 

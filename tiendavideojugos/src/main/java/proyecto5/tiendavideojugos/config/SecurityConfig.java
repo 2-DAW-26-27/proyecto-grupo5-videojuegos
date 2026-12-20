@@ -114,7 +114,6 @@ public class SecurityConfig {
                         "JOIN roles r ON r.id = ur.role_id " +
                         "WHERE u.username = ? AND u.password IS NOT NULL"
         );
-
         return userDetailsManager;
     }
 

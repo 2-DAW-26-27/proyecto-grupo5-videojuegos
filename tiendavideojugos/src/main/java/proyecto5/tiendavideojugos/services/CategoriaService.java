@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.services;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import proyecto5.tiendavideojugos.specifications.CategoriaSpecifications;
 import proyecto5.tiendavideojugos.entities.Categoria;
 import proyecto5.tiendavideojugos.repositories.CategoriaRepository;
 import org.springframework.data.domain.Sort;
@@ -78,6 +82,13 @@ public class CategoriaService {
     @Transactional(readOnly = true)
     public long contar() {
         return repositorio.count();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Categoria> listarPaginado(String nombre, Boolean activa, Pageable pageable) {
+        Specification<Categoria> spec = CategoriaSpecifications.hasNombre(nombre)
+                .and(CategoriaSpecifications.isActiva(activa));
+        return repositorio.findAll(spec, pageable);
     }
 }
 

@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.controllers;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import proyecto5.tiendavideojugos.entities.Categoria;
 import proyecto5.tiendavideojugos.services.CategoriaService;
 import jakarta.validation.Valid;
@@ -38,8 +42,26 @@ public class CategoriaController {
      * @return plantilla del listado
      */
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("categorias", servicio.listar());
+    public String listar(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Boolean activa,
+            @RequestParam(required = false) Boolean filtrarEstado,
+            @RequestParam(defaultValue = "nombre") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model) {
+        if (Boolean.TRUE.equals(filtrarEstado) && activa == null) {
+            activa = false;
+        }
+        Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Categoria> pageCategorias = servicio.listarPaginado(nombre, activa, pageable);
+        model.addAttribute("pageCategorias", pageCategorias);
+        model.addAttribute("nombre", nombre);
+        model.addAttribute("activa", activa);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "categorias/lista";
     }
 

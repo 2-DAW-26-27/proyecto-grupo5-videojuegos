@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.controllers;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -47,8 +51,23 @@ public class VideojuegoController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("videojuegos", videojuegoService.listar());
+    public String listar(
+            @RequestParam(required = false) String titulo,
+            @RequestParam(required = false) Long categoriaId,
+            @RequestParam(defaultValue = "titulo") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model) {
+        Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Videojuego> pageVideojuegos = videojuegoService.listarPaginado(titulo, categoriaId, pageable);
+        model.addAttribute("pageVideojuegos", pageVideojuegos);
+        model.addAttribute("listCategorias", categoriaService.listar());
+        model.addAttribute("titulo", titulo);
+        model.addAttribute("categoriaId", categoriaId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
         return "videojuegos/lista";
     }
 

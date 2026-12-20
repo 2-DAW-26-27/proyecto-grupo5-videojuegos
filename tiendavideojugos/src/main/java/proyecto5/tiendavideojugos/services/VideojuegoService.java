@@ -1,5 +1,9 @@
 package proyecto5.tiendavideojugos.services;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import proyecto5.tiendavideojugos.specifications.VideojuegoSpecifications;
 import proyecto5.tiendavideojugos.entities.Videojuego;
 import proyecto5.tiendavideojugos.repositories.VideojuegoRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -81,5 +85,12 @@ public class VideojuegoService {
     @Transactional(readOnly = true)
     public long contar() {
         return repositorio.count();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Videojuego> listarPaginado(String titulo, Long categoriaId, Pageable pageable) {
+        Specification<Videojuego> spec = VideojuegoSpecifications.hasTitulo(titulo)
+                .and(VideojuegoSpecifications.hasCategoria(categoriaId));
+        return repositorio.findAll(spec, pageable);
     }
 }

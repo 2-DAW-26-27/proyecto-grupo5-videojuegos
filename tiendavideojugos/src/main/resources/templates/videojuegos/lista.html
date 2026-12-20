@@ -12,27 +12,50 @@
     <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-    <div th:if="${#lists.isEmpty(videojuegos)}" class="alert alert-info">Todavía no hay videojuegos registrados.</div>
+    <!-- Búsqueda con filtros opcionales -->
+    <form th:action="@{/videojuegos}" method="get" class="row g-2 mb-3">
+        <div class="col-auto"><input type="text" name="titulo" th:value="${titulo}" class="form-control" placeholder="Título"></div>
+        <div class="col-auto">
+            <select name="categoriaId" class="form-select">
+                <option value="">Todas las categorías</option>
+                <option th:each="c : ${listCategorias}" th:value="${c.id}" th:text="${c.nombre}"
+                        th:selected="${c.id == categoriaId}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+    </form>
 
-    <div th:unless="${#lists.isEmpty(videojuegos)}" class="table-responsive">
+    <div th:if="${#lists.isEmpty(pageVideojuegos.content)}" class="alert alert-info">No hay videojuegos que mostrar.</div>
+
+    <div th:unless="${#lists.isEmpty(pageVideojuegos.content)}" class="table-responsive">
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
             <tr>
                 <th>Imagen</th>
-                <th>Título</th>
-                <th>Categoría</th>
+                <th>
+                    <a th:href="@{/videojuegos(titulo=${titulo},categoriaId=${categoriaId},sortField='titulo',sortDir=${sortField == 'titulo' and sortDir == 'asc' ? 'desc' : 'asc'})}">Título</a>
+                </th>
+                <th>
+                    <a th:href="@{/videojuegos(titulo=${titulo},categoriaId=${categoriaId},sortField='categoria',sortDir=${sortField == 'categoria' and sortDir == 'asc' ? 'desc' : 'asc'})}">Categoría</a>
+                </th>
                 <th>Plataforma</th>
                 <th>Desarrolladora</th>
                 <th>Ficha técnica</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Lanzamiento</th>
+                <th>
+                    <a th:href="@{/videojuegos(titulo=${titulo},categoriaId=${categoriaId},sortField='precio',sortDir=${sortField == 'precio' and sortDir == 'asc' ? 'desc' : 'asc'})}">Precio</a>
+                </th>
+                <th>
+                    <a th:href="@{/videojuegos(titulo=${titulo},categoriaId=${categoriaId},sortField='stock',sortDir=${sortField == 'stock' and sortDir == 'asc' ? 'desc' : 'asc'})}">Stock</a>
+                </th>
+                <th>
+                    <a th:href="@{/videojuegos(titulo=${titulo},categoriaId=${categoriaId},sortField='fechaLanzamiento',sortDir=${sortField == 'fechaLanzamiento' and sortDir == 'asc' ? 'desc' : 'asc'})}">Lanzamiento</a>
+                </th>
                 <th>Multijugador</th>
                 <th sec:authorize="hasAnyRole('MANAGER', 'ADMIN')">Acciones</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="v : ${videojuegos}">
+            <tr th:each="v : ${pageVideojuegos.content}">
                 <td>
                     <img th:if="${v.imagen != null}" th:src="@{'/uploads/' + ${v.imagen}}"
                          th:alt="${v.titulo}" class="img-thumbnail" width="64">
@@ -64,6 +87,15 @@
             </tbody>
         </table>
     </div>
+    <nav th:if="${pageVideojuegos != null and pageVideojuegos.totalPages > 1}" aria-label="Paginación de videojuegos">
+        <ul class="pagination">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pageVideojuegos.totalPages - 1)}"
+                th:classappend="${i == pageVideojuegos.number} ? 'active'">
+                <a class="page-link" th:href="@{/videojuegos(page=${i},size=${pageVideojuegos.size},titulo=${titulo},categoriaId=${categoriaId},sortField=${sortField},sortDir=${sortDir})}"
+                   th:text="${i + 1}"></a>
+            </li>
+        </ul>
+    </nav>
 </main>
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
